@@ -1,6 +1,6 @@
 ---
 name: disk-cruft-review
-description: Review and clear disk cruft on this Mac with the user, one class of disk hog at a time, following their saved keep/remove decisions. Use when the user asks to review disk cruft, free disk space, clean up the disk, find disk hogs, or make room (e.g. for a macOS upgrade).
+description: Review and clear disk cruft on this Mac with the user, one class of disk hog at a time, following their saved keep/remove decisions. Use when the user asks to "find the disk hog", "help me find the disk hog(s)", find disk hogs, review disk cruft, free or reclaim disk space, clean up the disk, or make room (e.g. for a macOS upgrade).
 ---
 
 # Disk Cruft Review
