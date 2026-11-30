@@ -53,4 +53,10 @@ note: /Users/me/Downloads is excluded from the backup
 
 *NOTE: requires GNU `du`, `find` and `numfmt` (`brew install coreutils findutils`) and `rsync` for backup mode.*
 
+For a guided cleanup with Claude Code, see the `disk-cruft-review` skill in [`../.claude/skills/disk-cruft-review/`](../.claude/skills/disk-cruft-review/SKILL.md). It uses this script, reviews one class of disk hog at a time, and reads your private keep/remove decisions from `~/.config/admin/disk-cruft-policy.md`, which never goes in this repo. To use it from any directory:
+
+```shell
+ln -s "$PWD/.claude/skills/disk-cruft-review" ~/.claude/skills/disk-cruft-review
+```
+
 ### ???
