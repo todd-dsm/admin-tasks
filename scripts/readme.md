@@ -59,4 +59,21 @@ For a guided cleanup with Claude Code, see the `disk-cruft-review` skill in [`..
 ln -s "$PWD/.claude/skills/disk-cruft-review" ~/.claude/skills/disk-cruft-review
 ```
 
+### input-state.swift
+
+For when the keyboard still drives macOS but mouse or trackpad clicks do nothing. Runbook, what has been ruled out, and incident log: [`input-state.md`](input-state.md). Runs with the Swift that ships with the Xcode Command Line Tools. The snapshot and `-k` need no extra permissions; `-p` needs Input Monitoring for your terminal app (see below).
+
+- **No arguments (snapshot):** whether the system thinks a mouse button is held down (one stuck trackpad blocks clicks from every pointing device), which processes have event taps that could swallow clicks, and the top on-screen windows (an invisible overlay can eat clicks).
+- **`-p [SECS]` (probe):** logs every mouse event that reaches the login session for SECS seconds (default 15) while you move and click. No events means the problem is at the driver level, moves without down/up means clicks are lost in the trackpad or driver, and down/up arriving means clicks reach WindowServer but apps never get them. **Requires Input Monitoring** for your terminal app (System Settings > Privacy & Security > Input Monitoring). Without it macOS leaves the probe's tap disabled, so the script exits 3 with instructions instead of reporting a misleading "no events". Grant it ahead of time: it's hard to toggle with the keyboard alone once clicks are broken.
+- **`-k` (keyboard listeners):** every process listening to the keyboard right now (event taps), plus every app granted Input Monitoring or Accessibility in Privacy & Security. **GREEN** means the program is signed by Apple itself (checked by code signature, not by name); **RED** means anything else. Exits 1 if anything is RED, so you can use it in scripts.
+- **`-m` (mouse settings):** every mouse and trackpad setting from three places: the saved preferences, the per-Mac preferences, and the live copy inside the driver of each connected device. Then a right-click check per device: GREEN if right-click is on and saved and live agree, RED otherwise (exits 1). The output is sorted and stable, so save one run as a baseline and `diff` against it later; lines starting with `#` (battery, timestamps) are volatile and skipped by `diff -I '^#'`.
+
+```shell
+scripts/input-state.swift        # snapshot
+scripts/input-state.swift -p 20  # probe for 20 seconds; click while it runs
+scripts/input-state.swift -k     # keyboard listeners, GREEN (Apple) / RED (other)
+scripts/input-state.swift -m     # mouse/trackpad settings + right-click check
+diff -I '^#' BASELINE <(scripts/input-state.swift -m)   # what changed since a saved run
+```
+
 ### ???
