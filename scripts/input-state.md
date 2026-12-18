@@ -186,6 +186,27 @@ The snapshot of 2026-12-07, taken while clicks were not working:
 
 ## Incident log
 
+### 2026-12-17: typed letters appear seconds late (Siri key taps; fixed by disabling Siri)
+
+- Symptom: typing into some apps (Slack, Grok Build) showed letters only after a few
+  seconds. New within a few hours; clicks were fine.
+- Finding: the snapshot (no flag) showed the two **active** Siri keyboard taps at
+  `latency avg/max=8523281us` (8.5 s), Siri and SiriNCService both. The 2026-12-07
+  note below had flagged them as the suspect "if typing ever lags". Other checks
+  were clean: memory pressure normal, no swap, all taps Apple-signed (`-k`).
+- Red herring: load average ~550, but the CPU was ~48% idle. It came from
+  another account logging in plus ~100 Chrome renderer processes, not the lag.
+- Fix: Siri off in System Settings, then
+  `launchctl disable gui/$UID/com.apple.Siri.agent` and
+  `killall Siri SiriNCService`. After a restart: Siri not running and no active key
+  taps left (`-k` shows only listen-only Apple taps). Undo: `launchctl enable
+  gui/$UID/com.apple.Siri.agent`, then turn Siri on in Settings.
+- Side note: macOS 27 has no Apple Intelligence master switch. The
+  `CloudSubscriptionFeatures.optIn` flag did not stop its processes; they idle at 0%
+  CPU, so they were left running.
+- **Next time typing lags:** run `input-state.swift` with no flag and read the
+  `latency` column of the ACTIVE taps first.
+
 ### 2026-12-07: recovered by itself, cause unknown
 
 - MacBook Pro (MacBookPro18,2), macOS 27.2.1, uptime 6.5 days. The primary
